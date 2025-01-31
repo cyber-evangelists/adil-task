@@ -1,10 +1,17 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import { MdDelete } from "react-icons/md";
 import toast, { Toaster } from "react-hot-toast";
+import Pagination from "./pagination";
 
-const ReadTask = ({ setFormData, setEditingTask,formData }) => {
+const ReadTask = ({ setFormData, setEditingTask, formData }) => {
   const [dataArray, setDataArray] = useState([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const tasksPerPage = 4;
+  const indexOfLastTask = currentPage * tasksPerPage;
+  const indexOfFirstTask = indexOfLastTask - tasksPerPage;
+  const currentTasks =
+    dataArray.length > 4 ? dataArray.slice(indexOfFirstTask, indexOfLastTask) : dataArray;
+  const totalPages = dataArray.length > 4 ? Math.ceil(dataArray.length / tasksPerPage) : 1;
 
   const getData = async () => {
     try {
@@ -39,7 +46,7 @@ const ReadTask = ({ setFormData, setEditingTask,formData }) => {
 
   const handleEdit = (task) => {
     setFormData({ title: task.title, description: task.description });
-    setEditingTask(task); 
+    setEditingTask(task);
   };
 
   useEffect(() => {
@@ -51,24 +58,33 @@ const ReadTask = ({ setFormData, setEditingTask,formData }) => {
       <Toaster />
       <div className="container mx-auto mt-5 pb-5">
         <h2 className="text-2xl font-medium">Task List</h2>
-        <div className="w-full flex flex-wrap gap-5">
-          {dataArray.map((task, i) => (
-            <div key={i} className="w-[22%] bg-[#ffff] shadow-lg rounded-lg p-5 relative">
-              <h2 className="text-xl font-normal">Title: {task.title}</h2>
-              <p className="pt-3 text-xl font-normal">Description: {task.description.slice(0,15)}...</p>
-              <div className="flex justify-end mt-5 cursor-pointer">
-                <span className="w-[40px] h-[40px] rounded-full bg-[#ffff] shadow-2xl flex justify-center items-center"
-                  onClick={() => handleDelete(task)}>
-                  <MdDelete className="text-2xl text-red-400 hover:animate-bounce " />
-                </span>
-                <span className="w-[40px] h-[40px] rounded-full bg-[#ffff] shadow-2xl flex justify-center items-center"
-                  onClick={() => handleEdit(task)}>
-                  ✏️
-                </span>
+        <div className="w-full flex flex-wrap gap-3">
+          {currentTasks.map((task, i) => (
+            <div key={i} className="w-[24%] bg-[#212f3c] shadow-lg rounded-lg p-5 relative">
+              <h2 className="text-lg font-normal text-[#ffff]">Title: {task.title}</h2>
+              <p className="pt-3 text-lg font-normal text-[#ffff]">
+                Description: {task.description.slice(0, 15)}...
+              </p>
+              <div className="flex gap-2 justify-end mt-5 cursor-pointer">
+                <button
+                  className="px-5 py-1.5 bg-[hsl(160,80%,48%)] rounded-sm"
+                  onClick={() => handleEdit(task)}
+                >
+                  Edit
+                </button>
+                <button
+                  className="px-5 py-1.5 bg-[#e74c3c] rounded-sm"
+                  onClick={() => handleDelete(task)}
+                >
+                  Delete
+                </button>
               </div>
             </div>
           ))}
         </div>
+        {dataArray.length > 4 && totalPages > 1 && (
+          <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} />
+        )}
       </div>
     </>
   );
